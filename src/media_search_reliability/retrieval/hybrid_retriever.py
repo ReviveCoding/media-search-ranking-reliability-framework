@@ -29,6 +29,9 @@ class HybridRetriever:
         candidate_k = candidate_k or max(top_k * 3, 100)
         bm = self.bm25.search(query, candidate_k)
         de = self._dense_search(query, candidate_k)
+        return self.fuse(bm, de, top_k)
+
+    def fuse(self, bm, de, top_k):
         docs = list(dict.fromkeys([d for d, _ in bm] + [d for d, _ in de]))
         bm_map = dict(bm)
         de_map = dict(de)

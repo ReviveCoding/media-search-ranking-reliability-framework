@@ -113,6 +113,15 @@ def _build_candidate_table(
         if isinstance(candidate_quotas, dict)
         else {}
     )
+    positives_by_query = {}
+    if inject_relevant_labels and not queries.empty:
+        positives = labels.loc[labels["label"] >= 1].sort_values(
+            ["label", "movie_id"], ascending=[False, True]
+        )
+        positives_by_query = (
+            positives.groupby("query_id")["movie_id"].agg(list).to_dict()
+        )
+
     for query_row in queries.itertuples():
         query_type = str(getattr(query_row, "query_type", "default"))
         query_quotas = (
@@ -125,9 +134,21 @@ def _build_candidate_table(
         dense_k = int(quotas.get("dense", top_k))
         hybrid_k = int(quotas.get("hybrid", top_k))
         specialized_k = int(quotas.get("specialized", top_k))
-        bm = bm25.search(query_row.query, bm25_k) if bm25_k > 0 else []
         de = dense.search(query_row.query, dense_k) if dense_k > 0 else []
-        hy = hybrid.search(query_row.query, hybrid_k) if hybrid_k > 0 else []
+        if (
+            hybrid_k > 0
+            and type(bm25) is BM25Retriever
+            and type(hybrid) is HybridRetriever
+            and hybrid.bm25 is bm25
+        ):
+            candidate_k = max(hybrid_k * 3, 100)
+            ranked = bm25.search(query_row.query, max(bm25_k, candidate_k))
+            bm = ranked[:bm25_k] if bm25_k > 0 else []
+            dense_candidates = hybrid._dense_search(query_row.query, candidate_k)
+            hy = hybrid.fuse(ranked[:candidate_k], dense_candidates, hybrid_k)
+        else:
+            bm = bm25.search(query_row.query, bm25_k) if bm25_k > 0 else []
+            hy = hybrid.search(query_row.query, hybrid_k) if hybrid_k > 0 else []
         special = (
             specialized.retrieve(query_row, specialized_k)
             if specialized is not None and specialized_k > 0
@@ -156,16 +177,11 @@ def _build_candidate_table(
             ]
 
         if inject_relevant_labels:
-            positives = labels[
-                (labels["query_id"] == query_row.query_id) & (labels["label"] >= 1)
-            ].copy()
-            positives = positives.sort_values(
-                ["label", "movie_id"], ascending=[False, True]
-            )
+            retrieved_ids = set(movie_ids)
             missing = [
                 int(mid)
-                for mid in positives["movie_id"].tolist()
-                if int(mid) not in movie_ids
+                for mid in positives_by_query.get(query_row.query_id, ())
+                if int(mid) not in retrieved_ids
             ]
             movie_ids.extend(missing[:max_injected_per_query])
 
