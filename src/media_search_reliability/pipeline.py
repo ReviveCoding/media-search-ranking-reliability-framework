@@ -134,7 +134,6 @@ def _build_candidate_table(
         dense_k = int(quotas.get("dense", top_k))
         hybrid_k = int(quotas.get("hybrid", top_k))
         specialized_k = int(quotas.get("specialized", top_k))
-        de = dense.search(query_row.query, dense_k) if dense_k > 0 else []
         if (
             hybrid_k > 0
             and type(bm25) is BM25Retriever
@@ -144,9 +143,20 @@ def _build_candidate_table(
             candidate_k = max(hybrid_k * 3, 100)
             ranked = bm25.search(query_row.query, max(bm25_k, candidate_k))
             bm = ranked[:bm25_k] if bm25_k > 0 else []
-            dense_candidates = hybrid._dense_search(query_row.query, candidate_k)
+            if dense_k > 0 and type(dense) is DenseRetriever and hybrid.dense is dense and "search" not in vars(dense):
+                embedding = dense.encode_queries([query_row.query])
+                if hybrid.vector_index is None:
+                    exact = dense.search_encoded(embedding, max(dense_k, candidate_k))
+                    de, dense_candidates = exact[:dense_k], exact[:candidate_k]
+                else:
+                    de = dense.search_encoded(embedding, dense_k)
+                    dense_candidates = hybrid.vector_index.search(embedding, top_k=candidate_k)[0]
+            else:
+                de = dense.search(query_row.query, dense_k) if dense_k > 0 else []
+                dense_candidates = hybrid._dense_search(query_row.query, candidate_k)
             hy = hybrid.fuse(ranked[:candidate_k], dense_candidates, hybrid_k)
         else:
+            de = dense.search(query_row.query, dense_k) if dense_k > 0 else []
             bm = bm25.search(query_row.query, bm25_k) if bm25_k > 0 else []
             hy = hybrid.search(query_row.query, hybrid_k) if hybrid_k > 0 else []
         special = (
