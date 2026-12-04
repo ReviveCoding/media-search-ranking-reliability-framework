@@ -119,8 +119,10 @@ class DenseRetriever:
         return normalize(x).astype("float32").toarray()
 
     def search(self, query: str, top_k: int = 50):
-        q = self.encode_queries([query])[0]
-        scores = self.embeddings @ q
+        return self.search_encoded(self.encode_queries([query]), top_k)
+
+    def search_encoded(self, query_embedding: np.ndarray, top_k: int):
+        scores = self.embeddings @ query_embedding[0]
         doc_keys = np.asarray(self.doc_ids)
         idx = np.lexsort((doc_keys, -scores))[: min(int(top_k), len(scores))]
         return [(self.doc_ids[int(i)], float(scores[int(i)])) for i in idx]
