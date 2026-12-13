@@ -17,20 +17,36 @@ def _prepare_query_labels(
     label_col: str,
     ground_truth: pd.DataFrame | None,
 ):
+    keys = ["query_id", "movie_id"]
+    for frame in (df, ground_truth):
+        if frame is None:
+            continue
+        if "movie_id" in frame:
+            if frame[keys].isna().any().any() or frame.duplicated(keys).any():
+                raise ValueError("Each query_id/movie_id pair must be present and unique")
+        elif ground_truth is not None:
+            raise ValueError("External judgments require movie_id in both tables")
+    if ground_truth is not None:
+        # Unjudged candidates have zero gain. A candidate cannot supply its
+        # own relevance when an external judgment table was provided.
+        truth = ground_truth.set_index(keys)[label_col]
+        labels = truth.reindex(pd.MultiIndex.from_frame(df[keys]), fill_value=0)
+        if not np.array_equal(labels.to_numpy(), df[label_col].to_numpy()):
+            raise ValueError("Candidate relevance disagrees with external judgments")
     if ground_truth is not None and len(ground_truth):
         query_ids = sorted(
             set(ground_truth["query_id"].unique()).union(df["query_id"].unique())
         )
-        gt_groups = {int(q): g for q, g in ground_truth.groupby("query_id")}
+        gt_groups = {q: g for q, g in ground_truth.groupby("query_id")}
     else:
         query_ids = sorted(df["query_id"].unique())
         gt_groups = {}
 
-    ranked_groups = {int(q): g for q, g in df.groupby("query_id")}
+    ranked_groups = {q: g for q, g in df.groupby("query_id")}
     empty_ranked = df.iloc[:0]
     query_labels = []
     for query_id in query_ids:
-        ranked = ranked_groups.get(int(query_id), empty_ranked)
+        ranked = ranked_groups.get(query_id, empty_ranked)
         if len(ranked):
             sort_cols = [score_col] + (
                 ["movie_id"] if "movie_id" in ranked.columns else []
@@ -45,8 +61,8 @@ def _prepare_query_labels(
             else np.array([], dtype=int)
         )
 
-        if int(query_id) in gt_groups:
-            truth_labels = gt_groups[int(query_id)][label_col].astype(int).values
+        if query_id in gt_groups:
+            truth_labels = gt_groups[query_id][label_col].astype(int).values
         else:
             truth_labels = (
                 ranked[label_col].astype(int).values

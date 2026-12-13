@@ -38,3 +38,14 @@ def test_external_judgments_keep_missing_queries_and_tie_breaks():
 def test_empty_k_values_do_not_access_score_columns():
     result = evaluate_variants(pd.DataFrame(), ["missing"], k_values=[])
     assert result.to_dict("records") == [{"variant": "missing"}]
+
+
+def test_duplicate_movies_and_conflicting_judgments_are_rejected():
+    import pytest
+
+    one = pd.DataFrame(dict(query_id=[1], movie_id=[10], score=[.8], label=[3]))
+    duplicates = pd.concat([one, one])
+    for ranked, truth in [(duplicates, one), (one, duplicates), (one, one.assign(label=0)),
+                          (one, one.assign(movie_id=11))]:
+        with pytest.raises(ValueError):
+            metrics_at_k(ranked, "score", k=2, ground_truth=truth)
