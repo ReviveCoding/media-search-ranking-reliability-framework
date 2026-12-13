@@ -43,3 +43,16 @@ def test_launch_gate_can_require_dense_and_vector_backends():
     failed = {check["check"] for check in result["checks"] if not check["passed"]}
     assert {"dense_backend_contract", "vector_index_backend_contract"}.issubset(failed)
     assert result["decision"] != "PASS"
+
+
+def test_invalid_or_missing_launch_evidence_requires_review():
+    metrics = dict(ndcg_at_10=.9, recall_efficiency_at_10=.6, mrr_at_10=.6, ece=.1, p95_latency_ms=3)
+    gates = dict(ndcg_at_10_min=.3, recall_efficiency_at_10_min=.5, mrr_at_10_min=.2,
+                 ece_max=.18, p95_latency_ms_max=50, approved_public_or_synthetic_data_only=True,
+                 no_private_user_data=True, no_production_deployment_claim=True)
+    assert evaluate_launch_gate(metrics, gates)["decision"] == "PASS"
+    for args in [({}, {}), ({}, gates), (metrics, {}), (metrics, dict(gates, typo_min=0))]:
+        assert evaluate_launch_gate(*args)["decision"] == "REVIEW"
+    for bad in [None, True, float("nan"), float("inf"), -1, 1.1, "0.8"]:
+        assert evaluate_launch_gate(dict(metrics, ndcg_at_10=bad), gates)["decision"] == "REVIEW"
+        assert evaluate_launch_gate(metrics, dict(gates, ece_max=bad))["decision"] == "REVIEW"
