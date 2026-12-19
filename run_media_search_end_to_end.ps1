@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$RepoPath = "C:\Users\bjw-0\Downloads\media-search-ranking-reliability-framework",
-    [string]$DatasetPath = "C:\Users\bjw-0\Downloads\Project_Data\ml-10m",
+    [string]$RepoPath = "$PSScriptRoot",
+    [string]$DatasetPath = "$HOME\Downloads\Project_Data\ml-10m",
     [switch]$RecreateVenv,
     [switch]$RunFull,
     [switch]$AllowCpuFallback,

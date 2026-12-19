@@ -1,10 +1,10 @@
 [CmdletBinding()]
 param(
-    [string]$RepoPath = "C:\Users\bjw-0\Downloads\media-search-ranking-reliability-framework",
-    [string]$MovieLensPath = "C:\Users\bjw-0\Downloads\Project_Data\ml-10m",
-    [string]$MovieLens20MPath = "C:\Users\bjw-0\Downloads\Project_Data\ml-20m",
-    [string]$TagGenomePath = "C:\Users\bjw-0\Downloads\Project_Data\genome_2021",
-    [string]$ImdbPath = "C:\Users\bjw-0\Downloads\Project_Data\IMDb Non-Commercial Datasets",
+    [string]$RepoPath = "$PSScriptRoot",
+    [string]$MovieLensPath = "$HOME\Downloads\Project_Data\ml-10m",
+    [string]$MovieLens20MPath = "$HOME\Downloads\Project_Data\ml-20m",
+    [string]$TagGenomePath = "$HOME\Downloads\Project_Data\genome_2021",
+    [string]$ImdbPath = "$HOME\Downloads\Project_Data\IMDb Non-Commercial Datasets",
     [switch]$RunFull,
     [switch]$SkipTagGenome,
     [switch]$SkipIMDb,
