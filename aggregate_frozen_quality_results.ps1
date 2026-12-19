@@ -1,5 +1,5 @@
 param(
-    [string]$RepoPath = "C:\Users\bjw-0\Downloads\media-search-ranking-reliability-framework"
+    [string]$RepoPath = "$PSScriptRoot"
 )
 
 $ErrorActionPreference = "Stop"
