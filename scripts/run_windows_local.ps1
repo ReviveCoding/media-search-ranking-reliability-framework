@@ -5,7 +5,7 @@ param(
     [ValidateSet("quick", "full")]
     [string]$Profile = "quick",
 
-    [string]$RepoPath = "$PSScriptRoot",
+    [string]$RepoPath = (Split-Path -Parent $PSScriptRoot),
     [string]$ProjectDataRoot = "$HOME\Downloads\Project_Data",
 
     [switch]$Install,
@@ -21,16 +21,24 @@ $datasetMap = @{
 }
 
 $datasetPath = $datasetMap[$Variant]
-if (-not (Test-Path $RepoPath)) {
+if (-not (Test-Path -LiteralPath $RepoPath -PathType Container)) {
     throw "Repo path not found: $RepoPath"
 }
-if (-not (Test-Path $datasetPath)) {
+if (-not (Test-Path -LiteralPath $datasetPath -PathType Container)) {
     throw "Dataset path not found: $datasetPath"
 }
 
-Set-Location $RepoPath
+$RepoPath = (Resolve-Path -LiteralPath $RepoPath).ProviderPath
+$datasetPath = (Resolve-Path -LiteralPath $datasetPath).ProviderPath
+foreach ($required in @("pyproject.toml", "scripts\run_pipeline.py")) {
+    if (-not (Test-Path -LiteralPath (Join-Path $RepoPath $required) -PathType Leaf)) {
+        throw "Missing $required in $RepoPath"
+    }
+}
+
+Set-Location -LiteralPath $RepoPath
 $venvPython = Join-Path $RepoPath ".venv\Scripts\python.exe"
-if (-not (Test-Path $venvPython)) {
+if (-not (Test-Path -LiteralPath $venvPython -PathType Leaf)) {
     if (Get-Command py -ErrorAction SilentlyContinue) {
         py -3.11 -m venv .venv
     } elseif (Get-Command python -ErrorAction SilentlyContinue) {
@@ -40,9 +48,15 @@ if (-not (Test-Path $venvPython)) {
     }
 }
 
+if (-not (Test-Path -LiteralPath $venvPython -PathType Leaf)) {
+    throw "Virtual environment creation failed under $RepoPath"
+}
+
 if ($Install) {
     & $venvPython -m pip install --upgrade pip
+    if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed" }
     & $venvPython -m pip install -e ".[dev,gpu,dashboard]"
+    if ($LASTEXITCODE -ne 0) { throw "Project installation failed" }
 }
 
 $env:MOVIELENS_RAW_DIR = $datasetPath
@@ -59,10 +73,13 @@ Write-Host "Profile:   $Profile"
 Write-Host "Config:    $config"
 
 & $venvPython scripts/check_movielens_path.py $datasetPath --json-out artifacts/local_dataset_path_report.json
+if ($LASTEXITCODE -ne 0) { throw "MovieLens path validation failed" }
 & $venvPython scripts/preflight_check.py
+if ($LASTEXITCODE -ne 0) { throw "Preflight checks failed" }
 
 if (-not $SkipTests) {
     & $venvPython -m pytest -q
+    if ($LASTEXITCODE -ne 0) { throw "Tests failed" }
 }
 
 & $venvPython scripts/run_pipeline.py --config $config --mode movielens
