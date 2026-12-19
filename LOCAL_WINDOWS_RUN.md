@@ -1,4 +1,4 @@
-# Local Windows run using the supplied dataset paths
+# Local Windows run with MovieLens
 
 ## Recommended order
 
@@ -11,46 +11,25 @@ The current core pipeline does not consume BDD100K, banking, forecasting, fraud,
 
 ## One-command quick run
 
-Open PowerShell:
+From the repository root, run the helper in PowerShell. It creates a virtual environment if needed and starts the quick pipeline after installation and validation.
 
 ```powershell
-Set-ExecutionPolicy -Scope Process Bypass
-
-& "C:\Users\bjw-0\Downloads\media-search-ranking-reliability-framework\scripts\run_windows_local.ps1" `
-  -Variant 10m `
-  -Profile quick `
-  -Install
+.\scripts\run_windows_local.ps1 -Variant 10m -Profile quick -Install
 ```
 
-The helper uses:
-
-```text
-Repo:
-C:\Users\bjw-0\Downloads\media-search-ranking-reliability-framework
-
-10M:
-C:\Users\bjw-0\Downloads\Project_Data\ml-10m
-
-20M:
-C:\Users\bjw-0\Downloads\Project_Data\ml-20m
-
-32M:
-C:\Users\bjw-0\Downloads\Project_Data\ml-32m
-```
+The helper locates the checkout one directory above the script. Pass `-RepoPath` to select a different checkout. MovieLens folders default to `ml-10m`, `ml-20m` and `ml-32m` under `$HOME\Downloads\Project_Data`. Use `-ProjectDataRoot` to select a different parent directory.
 
 It supports extracted files at the specified directory or within a nested child such as `ml-20m\ml-20m` or `ml-10m\ml-10M100K`.
 
 ## Manual commands
 
 ```powershell
-cd "C:\Users\bjw-0\Downloads\media-search-ranking-reliability-framework"
-
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -e ".[dev,gpu,dashboard]"
 
-$env:MOVIELENS_RAW_DIR = "C:\Users\bjw-0\Downloads\Project_Data\ml-10m"
+$env:MOVIELENS_RAW_DIR = "$HOME\Downloads\Project_Data\ml-10m"
 
 media-search-check-path $env:MOVIELENS_RAW_DIR
 python scripts/preflight_check.py
@@ -61,7 +40,7 @@ python scripts/run_pipeline.py `
   --mode movielens
 ```
 
-Full benchmark:
+Use the full profile after checking the quick run.
 
 ```powershell
 python scripts/run_pipeline.py `
@@ -69,10 +48,10 @@ python scripts/run_pipeline.py `
   --mode movielens
 ```
 
-Switch to MovieLens 20M without moving or copying data:
+To use MovieLens 20M, point the environment variable at its folder.
 
 ```powershell
-$env:MOVIELENS_RAW_DIR = "C:\Users\bjw-0\Downloads\Project_Data\ml-20m"
+$env:MOVIELENS_RAW_DIR = "$HOME\Downloads\Project_Data\ml-20m"
 
 python scripts/run_pipeline.py `
   --config configs/pipeline_external_gpu_full.yaml `
