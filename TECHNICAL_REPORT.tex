@@ -1,0 +1,191 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={Feature enrichment with a fixed MovieLens retrieval pipeline},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize media-search-ranking-reliability-framework}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{Feature enrichment with a fixed MovieLens retrieval pipeline}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Feature enrichment with a fixed MovieLens retrieval pipeline\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+The comparison asks whether extra item attributes improve the ordering of an unchanged candidate supply. A higher score from a different retrieval profile cannot answer that question because the relevant items available to the ranker may also have changed.
+
+\sub{Main finding}
+
+A 0.027641 gain on similar-to queries carries the combined model through a comparison in which two other intents decline. A deployment dominated by visual queries can reverse the ranking.
+
+\sub{Comparable runs}
+
+The canonical replay fixes the manifest, query groups and retrieval text. Compare the core ranker with Tag Genome, IMDb and combined feature variants under those constraints. Keep queries from the same group together. The historical compact profile scored higher in a different comparison and is excluded from promotion here.
+
+NDCG@10 discounts a relevant result by its position and normalizes against the ideal top ten. Reciprocal rank concentrates on the first relevant result. Both can improve while some queries lose coverage.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+Core retrieval with alternative features & Query-group NDCG and recall & Frozen ablation \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/media-search-ranking-reliability-framework/tree/3b601aae2b0832418b4467eb1eb17a695f28bad2}{\texttt{3b601aae2b08}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup 
+
+\sub{Frozen comparison}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.48249\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.25876\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.25876\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Measure & \bfseries\color{Teal} Core replay & \bfseries\color{Teal} Combined features \\
+\midrule
+NDCG@10 & 0.312599 & 0.322034 \\
+MRR@10 & 0.509456 & 0.546196 \\
+Recall efficiency@10 & 0.267388 & 0.265705 \\
+Similar-to NDCG & 0.096545 & 0.124186 \\
+Personalized NDCG & 0.217080 & 0.216694 \\
+Visual-query NDCG & 0.709141 & 0.706743 \\
+Calibration error & 0.004906 & 0.005177 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The absolute NDCG change of 0.009435 corresponds to 3.02\% relative to the core replay. Similar-to queries gain 0.027641. Small declines on personalized and visual queries show why the aggregate gain cannot stand in for every intent. Recorded p95 latency fell from 330.87 to 198.04 ms under the measured setup.
+
+\sub{Numerical check}
+
+\mathline{0.546196-0.509456=0.036740}
+
+The reciprocal-rank gain is larger in absolute units than the NDCG gain. A better first result can coexist with lower recall efficiency when later relevant items move outside the ten positions.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{How query mix changes the preferred ranker}
+
+Let $w$ be the share of similar-to queries in a two-intent population. The rest are visual queries. Assume the conditional mean differences from the frozen ablation transport unchanged. Each query receives equal weight within its intent.
+
+\sub{Proposition}
+
+The combined model leads on mean NDCG in this two-intent population exactly when $w$ exceeds about 8\%.
+
+\mathline{\Delta(w)=0.027641w-0.002398(1-w),\qquad w_0=\frac{0.002398}{0.030039}.}
+
+\textbf{Derivation.} Partition the sum of paired per-query changes by intent. Divide by the total query count to obtain the weighted sum. Its slope is positive, so solving the single linear inequality yields the boundary. Adding personalized traffic introduces an additional term of $-0.000386$ times its share, and the weights must sum to one again.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Similar share, \% & \bfseries\color{Teal} Visual share, \% & \bfseries\color{Teal} Mean NDCG change \\
+\midrule
+0 & 100 & \ensuremath{-}0.002398 \\
+5 & 95 & \ensuremath{-}0.000896 \\
+8 & 92 & 0.000005 \\
+20 & 80 & 0.00361 \\
+50 & 50 & 0.012621 \\
+100 & 0 & 0.027641 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The table reweights two reported conditional means. It does not estimate the original query composition. A shift in candidate availability or relevance judgments would change the conditional means as well.
+
+\chaptertitle{04\quad VERIFICATION}{Dependence within a group}
+
+\kicker{Audit unit\quad query group}
+
+Hash the candidate IDs and relevance labels for each query before comparing ranks. Recompute the ideal gain once. For every ranker record per-intent changes in the first relevant position and the discounted gain. Resample intact query groups to preserve shared titles and histories.
+
+\sub{Statistical considerations}
+
+When several observations share the same source, the independent sampling unit can be much larger than a row. For a paired comparison let $S_g$ be the sum of signed differences within group $g$ and $N_g$ the number of eligible rows. The row-weighted target and the equal-group target are
+
+\mathline{\widehat D_r=\frac{\sum_g S_g}{\sum_g N_g},\qquad \widehat D_g=\frac1G\sum_g\frac{S_g}{N_g}.}
+
+The first estimates a change for a typical row. The second gives each source equal influence regardless of its length. When a study specifies one target, the other is a sensitivity analysis. Equal-sized groups make the two estimates coincide.
+
+For a paired cluster bootstrap, sample group identifiers with replacement. Copy all observations of the selected group into both arms with the same multiplicity. Recompute the complete statistic within each draw, including any ratio or class average. A rowwise draw would detach measurements that share circumstances. With only a few independent groups, report individual differences and the result of omitting each group.
+
+\sub{Decision}
+
+Check the eligible rows in the ablation CSV against the frozen manifest before ranking variants. The combined feature model won that comparison. The launch decision remained {\small\texttt{ITERATE}}. Configuration differences preclude an exact replay claim against legacy GPU profiles, and the offline benchmark does not measure user engagement.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{media-search-ranking-reliability-framework}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/media-search-ranking-reliability-framework/blob/3b601aae2b0832418b4467eb1eb17a695f28bad2/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/media-search-ranking-reliability-framework/blob/3b601aae2b0832418b4467eb1eb17a695f28bad2/docs/FINAL_RESULTS.md}{docs/\allowbreak{}FINAL\_\allowbreak{}RESULTS.md}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/media-search-ranking-reliability-framework/blob/3b601aae2b0832418b4467eb1eb17a695f28bad2/artifacts/frozen_quality_ablation/frozen_ablation_results.csv}{artifacts/\allowbreak{}frozen\_\allowbreak{}quality\_\allowbreak{}ablation/\allowbreak{}frozen\_\allowbreak{}ablation\_\allowbreak{}results.csv}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/media-search-ranking-reliability-framework/blob/3b601aae2b0832418b4467eb1eb17a695f28bad2/reports/17_evaluation_truth_report.md}{reports/\allowbreak{}17\_\allowbreak{}evaluation\_\allowbreak{}truth\_\allowbreak{}report.md}}
+
+\endgroup
+
+\sub{Methods and data}
+
+Discounted gain [M1] values the entire ranked prefix. Calibration [M2] concerns scores, so a ranking improvement need not help it. The group-preserving procedure on page 4 adapts resampling [M3] to shared query sources.
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://doi.org/10.1145/582415.582418}{K. Jarvelin and J. Kekalainen (2002). Cumulated Gain-Based Evaluation of IR Techniques. ACM TOIS. 10.1145/582415.582418}}
+
+\entry{M2}{\href{https://proceedings.mlr.press/v70/guo17a.html}{Chuan Guo et al. (2017). On Calibration of Modern Neural Networks. ICML, PMLR 70.}}
+
+\entry{M3}{\href{https://doi.org/10.1214/aos/1176344552}{B. Efron (1979). Bootstrap Methods: Another Look at the Jackknife. Annals of Statistics. 10.1214/aos/1176344552}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/media-search-ranking-reliability-framework}{ReviveCoding / media-search-ranking-reliability-framework}\par}
+
+\end{document}

@@ -99,4 +99,6 @@ See [final results](docs/FINAL_RESULTS.md), [reproducibility](docs/REPRODUCIBILI
 <!-- FINAL_RESULTS_END -->
 
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
