@@ -98,3 +98,5 @@ The aggregation layer supports legacy core profile runs created before the canon
 See [final results](docs/FINAL_RESULTS.md), [reproducibility](docs/REPRODUCIBILITY.md), and [claim boundaries](docs/CLAIM_BOUNDARIES.md).
 <!-- FINAL_RESULTS_END -->
 
+
+[Technical report](TECHNICAL_REPORT.md)
