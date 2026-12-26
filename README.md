@@ -101,4 +101,4 @@ See [final results](docs/FINAL_RESULTS.md), [reproducibility](docs/REPRODUCIBILI
 
 ## Technical report
 
-[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
+[PDF, 6 pages](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
