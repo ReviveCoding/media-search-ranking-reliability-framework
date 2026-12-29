@@ -17,6 +17,8 @@ This repository is built around a practical question: **how do you improve searc
 
 ## Results at a glance
 
+The canonical MovieLens replay held the query groups and retrieval text fixed. The `combined_feature_only` variant added Tag Genome and IMDb features to the `core_champion_replay` ranker.
+
 | Release signal | Result |
 |---|---:|
 | Promoted champion | `combined_feature_only` |
