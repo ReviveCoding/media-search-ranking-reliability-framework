@@ -11,9 +11,7 @@
   </a>
 </p>
 
-A reproducible media-search retrieval and ranking framework for **query understanding, hybrid retrieval, LambdaRank reranking, personalization, metadata enrichment, slice-aware evaluation, calibration, latency analysis, and frozen release contracts**.
-
-This repository is built around a practical question: **how do you improve search relevance without losing control of comparability, slice regressions, latency, or claim validity?**
+Which features improve movie search when the queries and retrieval text stay fixed? Adding Tag Genome and IMDb features to the MovieLens ranker raised NDCG@10 from 0.312599 to 0.322034 (+3.02%). The launch decision remained `ITERATE`. [Final results](docs/FINAL_RESULTS.md)
 
 ## Results at a glance
 
