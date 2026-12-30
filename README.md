@@ -11,11 +11,11 @@
   </a>
 </p>
 
-Which features improve movie search when the queries and retrieval text stay fixed? Adding Tag Genome and IMDb features to the MovieLens ranker raised NDCG@10 from 0.312599 to 0.322034 (+3.02%). The launch decision remained `ITERATE`. [Final results](docs/FINAL_RESULTS.md)
+With query groups and retrieval text fixed, adding Tag Genome and IMDb features to the MovieLens ranker raised NDCG@10 from 0.312599 to 0.322034 (+3.02%) and MRR@10 from 0.509456 to 0.546196 (+7.21%). [Ranking comparison](docs/FINAL_RESULTS.md)
 
 ## Results at a glance
 
-The canonical MovieLens replay held the query groups and retrieval text fixed. The `combined_feature_only` variant added Tag Genome and IMDb features to the `core_champion_replay` ranker.
+The study selected `combined_feature_only` over `core_champion_replay` for ranking quality. The [launch review](reports/frozen_quality_ablation/combined_feature_only/07_launch_readiness_memo.md) remained `ITERATE` because recall efficiency at 10, long-tail hit rate and cold-start hit rate all fell below their 0.50 thresholds.
 
 | Release signal | Result |
 |---|---:|
